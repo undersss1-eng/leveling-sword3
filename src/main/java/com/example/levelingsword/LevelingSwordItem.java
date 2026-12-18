@@ -12,6 +12,7 @@ import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -43,9 +44,9 @@ public class LevelingSwordItem extends Item {
     }
 
     public static void addDamageProgress(ServerPlayerEntity player, ItemStack stack, float damage) {
-        if (player.getServer() == null) return;
+        if (!(player.getEntityWorld() instanceof ServerWorld world)) return;
 
-        RegistryEntry<Enchantment> sharpness = player.getServer().getRegistryManager()
+        RegistryEntry<Enchantment> sharpness = world.getRegistryManager()
                 .getOrThrow(RegistryKeys.ENCHANTMENT)
                 .getOrThrow(Enchantments.SHARPNESS);
 
@@ -68,7 +69,8 @@ public class LevelingSwordItem extends Item {
             stack.addEnchantment(sharpness, level);
             player.sendMessage(Text.literal("Меч стал острее: Острота " + level)
                     .formatted(Formatting.RED), true);
-            player.playSoundToPlayer(SoundEvents.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.6f, 1.4f);
+            world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_ANVIL_USE,
+                    SoundCategory.PLAYERS, 0.6f, 1.4f);
         }
     }
 
